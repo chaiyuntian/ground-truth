@@ -20,6 +20,9 @@ export class Player {
   private heading = new THREE.Vector3(0, 0, 1)
   private shakeAmt = 0
   private shakeT = 0
+  private touchActive = false
+  private touchStartX = 0
+  private touchSteer = 0
 
   /** 走过的总路程 —— 用来推进对白 */
   distance = 0
@@ -40,7 +43,46 @@ export class Player {
     addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()))
     addEventListener('blur', () => this.keys.clear())
 
+    this.bindTouch()
     this.smoothY = heightAt(0, 0)
+  }
+
+  /**
+   * 触屏:按住任意位置就往前走,左右拖动转向。
+   * 一根拇指能玩完 —— 这个游戏的动词只有"走"和"转身离开"。
+   */
+  private bindTouch() {
+    const surface = document.getElementById('app')
+    if (!surface) return
+    surface.addEventListener(
+      'touchstart',
+      (e) => {
+        const t = e.touches[0]
+        if (!t) return
+        this.touchActive = true
+        this.touchStartX = t.clientX
+        this.touchSteer = 0
+        e.preventDefault()
+      },
+      { passive: false },
+    )
+    surface.addEventListener(
+      'touchmove',
+      (e) => {
+        const t = e.touches[0]
+        if (!t || !this.touchActive) return
+        // 屏幕宽度的 1/4 = 满舵
+        this.touchSteer = Math.max(-1, Math.min(1, (this.touchStartX - t.clientX) / (innerWidth / 4)))
+        e.preventDefault()
+      },
+      { passive: false },
+    )
+    const end = () => {
+      this.touchActive = false
+      this.touchSteer = 0
+    }
+    surface.addEventListener('touchend', end)
+    surface.addEventListener('touchcancel', end)
   }
 
   private down(...k: string[]) {
@@ -56,10 +98,12 @@ export class Player {
   }
 
   update(dt: number, camera: THREE.PerspectiveCamera) {
-    const turn = (this.down('a', 'arrowleft') ? 1 : 0) - (this.down('d', 'arrowright') ? 1 : 0)
+    const keyTurn = (this.down('a', 'arrowleft') ? 1 : 0) - (this.down('d', 'arrowright') ? 1 : 0)
+    const turn = keyTurn !== 0 ? keyTurn : this.touchSteer
     this.yaw += turn * PLAYER.turnSpeed * dt
 
-    const fwd = (this.down('w', 'arrowup') ? 1 : 0) - (this.down('s', 'arrowdown') ? 1 : 0)
+    const keyFwd = (this.down('w', 'arrowup') ? 1 : 0) - (this.down('s', 'arrowdown') ? 1 : 0)
+    const fwd = keyFwd !== 0 ? keyFwd : this.touchActive ? 1 : 0
     this.getHeading(this.heading)
 
     const speed = PLAYER.walkSpeed * this.speedMul * dt

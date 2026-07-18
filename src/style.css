@@ -186,3 +186,71 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.15s !important; }
 }
+
+/* ---------- 正门 ---------- */
+
+#title {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(170deg, #efe4cf 0%, #e2d6bf 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+  z-index: 25;
+  text-align: center;
+  padding: 24px;
+}
+#title.on { opacity: 1; pointer-events: auto; }
+
+#title h1 {
+  font-size: clamp(38px, 8vw, 74px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+#title .tag {
+  margin-top: 18px;
+  color: #6d6558;
+  font-size: clamp(14px, 2.2vw, 17px);
+  line-height: 1.7;
+}
+#begin {
+  margin-top: 38px;
+  font: inherit;
+  font-size: 15px;
+  padding: 13px 34px;
+  border: 1px solid rgba(80, 70, 55, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.3s, opacity 0.3s;
+}
+#begin:disabled { opacity: 0.4; cursor: default; }
+#begin:not(:disabled):hover { background: rgba(80, 70, 55, 0.1); }
+
+#title .ctrl {
+  margin-top: 26px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #918878;
+}
+#title .ctrl b { color: #6d6558; }
+#title .tp { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  #title .kb { display: none; }
+  #title .tp { display: inline; }
+  #hint { display: none; }
+}
+
+/* 走完之后才被告知的那句话 */
+#could-have {
+  margin-top: 26px;
+  padding: 16px 18px;
+  border-left: 2px solid rgba(138, 90, 59, 0.5);
+  background: rgba(138, 90, 59, 0.06);
+  font-size: 15px;
+  color: #6b6459;
+}

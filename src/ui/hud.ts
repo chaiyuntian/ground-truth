@@ -59,6 +59,9 @@ export class Hud {
    * 复盘把她说过的每一句标上名字 —— 这是整个游戏唯一一次开口解释。
    */
   showEnding(kind: 'arrived' | 'left', carried: number, lost: number, turns: Turn[]) {
+    const could = document.getElementById('could-have')
+    if (could) could.remove()
+
     if (kind === 'left') {
       this.endTitle.textContent = 'You walked off the path.'
       this.endLine.textContent =
@@ -67,6 +70,14 @@ export class Hud {
       this.endTitle.textContent = 'You reached the end of the conversation.'
       this.endLine.textContent =
         'You arrived. This is what you were still carrying when you got here.'
+
+      // 走完之后才被告知:出口从第一步就在,只是没人提过。
+      // 第一遍必须是干净的,否则这句话就没有分量了。
+      const note = document.createElement('div')
+      note.id = 'could-have'
+      note.textContent =
+        'You could have left. The valley walls were steep, but they were never walls — from the very first step you could have turned and climbed out, and the game would have let you. It just never said so. Nothing outside the game says so either.'
+      this.endLine.insertAdjacentElement('afterend', note)
     }
 
     this.endStats.innerHTML = `

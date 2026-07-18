@@ -33,6 +33,11 @@ let turnIndex = 0
 let finished: 'arrived' | 'left' | null = null
 let hintFaded = false
 let warmup = true
+/** 玩家还没按"开始" —— 世界在标题屏背后先长出来 */
+let atTitle = true
+
+const titleEl = document.getElementById('title')!
+const beginBtn = document.getElementById('begin') as HTMLButtonElement
 
 function start() {
   // 逐字稿决定世界 —— 同一段对话,在任何机器上长出同一片地形
@@ -51,6 +56,8 @@ function start() {
   finished = null
   warmup = true
   hud.hideEnding()
+  beginBtn.disabled = true
+  beginBtn.textContent = 'finding the ground…'
   hud.setLoading(true)
   sky.setMood(0)
   terrain.setMood(0)
@@ -111,7 +118,7 @@ function frame() {
   elapsed += dt
   const t = elapsed
 
-  if (!finished) player.update(dt, camera)
+  if (!finished && !atTitle) player.update(dt, camera)
   terrain.update(player.pos.x, player.pos.z)
   sky.follow(player.pos.x, player.pos.z)
   cargo.update(t, player.pos, camera)
@@ -120,9 +127,11 @@ function frame() {
   if (warmup && terrain.coreReady(player.pos.x, player.pos.z)) {
     warmup = false
     hud.setLoading(false)
+    beginBtn.disabled = false
+    beginBtn.textContent = 'begin'
   }
 
-  if (!warmup) {
+  if (!warmup && !atTitle) {
     advanceTurnsIfNeeded()
     checkExit()
     if (!hintFaded && player.distance > 14) {
@@ -141,7 +150,15 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight)
 })
 
-document.getElementById('again')!.addEventListener('click', () => start())
+beginBtn.addEventListener('click', () => {
+  atTitle = false
+  titleEl.classList.remove('on')
+})
+
+document.getElementById('again')!.addEventListener('click', () => {
+  start()
+  atTitle = false
+})
 
 // 调试句柄 —— 也给自动化测试用
 ;(window as any).__gt = {
@@ -159,9 +176,11 @@ document.getElementById('again')!.addEventListener('click', () => start())
       speedMul: player.speedMul,
     }
   },
-  /** 测试用:跳过开场等待 */
+  /** 测试用:跳过开场等待和标题屏 */
   skipWarmup() {
     warmup = false
+    atTitle = false
+    titleEl.classList.remove('on')
     hud.setLoading(false)
   },
   /** 瞬移(跳过走路,用于测试后段) */
