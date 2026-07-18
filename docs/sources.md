@@ -1,9 +1,15 @@
 # Sources, taxonomy, and licensing
 
 This game depicts verbal and psychological abuse. The taxonomy it uses is not invented —
-it comes from published clinical, statutory, and NLP research. **None of the dialogue in
-this game is taken from a real person.** This document records where the framework came
-from, what is legally reusable, and why we made the choices we did.
+it comes from published clinical, statutory, and NLP research. This document records where
+the framework came from, what is legally reusable, and why we made the choices we did.
+
+**On the dialogue.** No line in this game is drawn from a research corpus, a survivor
+disclosure, or any published dataset. The lines are written. What they are not is
+*invented*: this piece began in the author's own relationship, and a few of the things said
+here are close to things that were actually said to him. Nobody is named, nothing is
+reproduced verbatim, and no identifying detail survives — but it would be dishonest to
+present the writing as pure fiction when the reason it rings true is that it isn't.
 
 ## The rule we work under
 
