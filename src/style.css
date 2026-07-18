@@ -1,0 +1,188 @@
+* { margin: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #2f2b26;
+  --paper: #efe7d8;
+  --dim: #8d867a;
+}
+
+html, body { height: 100%; overflow: hidden; background: #cfc6b4; }
+
+body {
+  font: 400 16px/1.55 ui-serif, Georgia, 'Songti SC', serif;
+  color: var(--ink);
+}
+
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; }
+
+/* ---------- 字幕 ---------- */
+
+#subtitle {
+  position: fixed;
+  left: 50%;
+  top: 11vh;
+  transform: translate(-50%, -8px);
+  width: min(720px, 86vw);
+  text-align: center;
+  font-size: clamp(19px, 2.7vw, 30px);
+  line-height: 1.45;
+  color: #1d1a16;
+  text-shadow: 0 1px 14px rgba(240, 234, 220, 0.9), 0 0 3px rgba(240, 234, 220, 1);
+  opacity: 0;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+  pointer-events: none;
+}
+#subtitle.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* 冷处理:字幕区留一道可见的空白,而不是什么都不发生 */
+#subtitle.silence {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#subtitle.silence::after {
+  content: '';
+  display: block;
+  width: 84px;
+  height: 1px;
+  margin: 0 auto;
+  background: rgba(40, 36, 30, 0.35);
+  animation: breathe 3.2s ease-in-out;
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0; transform: scaleX(0.2); }
+  40%, 60% { opacity: 1; transform: scaleX(1); }
+}
+
+/* ---------- 携带计数 ---------- */
+
+#count-wrap {
+  position: fixed;
+  left: 26px;
+  bottom: 22px;
+  pointer-events: none;
+  text-shadow: 0 1px 10px rgba(240, 234, 220, 0.8);
+}
+#count {
+  font-size: 44px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.6s;
+}
+#count.low { color: #a8452f; }
+#count-label {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+/* ---------- 提示 ---------- */
+
+#hint {
+  position: fixed;
+  right: 26px;
+  bottom: 24px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  transition: opacity 2.4s ease;
+  pointer-events: none;
+}
+#hint b { color: var(--ink); }
+#hint span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+#hint.gone { opacity: 0; }
+
+/* ---------- 加载 ---------- */
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #e9dcc6;
+  color: var(--dim);
+  letter-spacing: 0.2em;
+  font-size: 13px;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  z-index: 20;
+}
+#loading.on { opacity: 1; pointer-events: auto; }
+
+/* ---------- 结局 / 复盘 ---------- */
+
+#ending {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: rgba(233, 226, 213, 0.94);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease;
+  z-index: 30;
+}
+#ending.on { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 13vh 26px 90px;
+}
+
+#end-title { font-size: clamp(26px, 4vw, 40px); font-weight: 500; line-height: 1.25; }
+#end-line { margin-top: 16px; color: #57514734; color: #575147; font-size: 17px; }
+
+#end-stats {
+  display: flex;
+  gap: 40px;
+  margin: 34px 0 10px;
+  border-top: 1px solid rgba(80, 70, 55, 0.18);
+  border-bottom: 1px solid rgba(80, 70, 55, 0.18);
+  padding: 20px 0;
+}
+#end-stats b { display: block; font-size: 38px; font-weight: 500; font-variant-numeric: tabular-nums; }
+#end-stats span { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+
+#debrief h3 {
+  margin: 40px 0 18px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 500;
+}
+#debrief .row { padding: 15px 0; border-bottom: 1px solid rgba(80, 70, 55, 0.12); }
+#debrief .said { font-size: 17px; }
+#debrief .said i { color: var(--dim); }
+#debrief .named {
+  margin-top: 7px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a5a3b;
+}
+#debrief .note { margin-top: 3px; font-size: 14px; color: #6b6459; }
+
+#again {
+  margin-top: 40px;
+  font: inherit;
+  font-size: 14px;
+  padding: 12px 26px;
+  border: 1px solid rgba(80, 70, 55, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.3s;
+}
+#again:hover { background: rgba(80, 70, 55, 0.09); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.15s !important; }
+}

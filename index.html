@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ground Truth</title>
+    <meta
+      name="description"
+      content="A walking game about verbal abuse. The tactics are the terrain."
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="loading" class="on"><span>finding the ground…</span></div>
+
+    <div id="subtitle"></div>
+
+    <div id="count-wrap">
+      <div id="count">120</div>
+      <div id="count-label">still carrying</div>
+    </div>
+
+    <div id="hint">
+      <b>W</b> walk &nbsp; <b>A</b>/<b>D</b> turn<br />
+      <span>keep going</span>
+    </div>
+
+    <div id="ending">
+      <div class="sheet">
+        <h1 id="end-title"></h1>
+        <p id="end-line"></p>
+        <div id="end-stats"></div>
+        <div id="debrief"></div>
+        <button id="again">walk it again</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
