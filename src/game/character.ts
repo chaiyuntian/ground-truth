@@ -9,9 +9,13 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-/** 按名字猜哪个片段是走路 / 待机 —— 各家导出器命名不一 */
-const WALK = /walk|run|move|locomot|行走|走/i
-const IDLE = /idle|stand|breath|待机|站/i
+/**
+ * 按名字猜哪个片段是走路 / 待机。**顺序即优先级** ——
+ * 用 find() 配单条正则会挑到片段表里排在前面的那个(比如 run 排在 walk 前),
+ * 所以这里逐条按优先级匹配,walk 永远赢过 run。
+ */
+const WALK = [/^walk$/i, /walk/i, /^run$/i, /run/i, /move|locomot|行走|走/i]
+const IDLE = [/^idle$/i, /idle/i, /stand|breath|待机|站/i]
 
 export type CharacterOptions = {
   url: string
@@ -19,6 +23,8 @@ export type CharacterOptions = {
   targetHeight?: number
   /** 模型自身朝向修正:多数导出朝 -z,本游戏前进方向是 +z */
   yawOffset?: number
+  /** 模型没带材质时用的底色(这个 GLB 是 0 材质的,由我们上色) */
+  tint?: string
 }
 
 export class Character {
@@ -65,7 +71,13 @@ export class Character {
       if (gltf.animations.length) {
         this.mixer = new THREE.AnimationMixer(model)
         const clips = gltf.animations
-        const pick = (re: RegExp) => clips.find((c) => re.test(c.name))
+        const pick = (res: RegExp[]) => {
+          for (const re of res) {
+            const hit = clips.find((c) => re.test(c.name))
+            if (hit) return hit
+          }
+          return undefined
+        }
         const walkClip = pick(WALK) ?? clips[0]
         const idleClip = pick(IDLE) ?? (clips.length > 1 ? clips[1] : undefined)
         if (walkClip) this.walk = this.mixer.clipAction(walkClip)
@@ -93,8 +105,10 @@ export class Character {
         const prev = cache.get(m)
         if (prev) return prev
         const std = m as THREE.MeshStandardMaterial
+        // 模型自带 0 材质时,GLTFLoader 会塞一个纯白 PBR —— 用 tint 覆盖掉
+        const tint = this.opts.tint ? new THREE.Color(this.opts.tint) : null
         const toon = new THREE.MeshToonMaterial({
-          color: std.color?.clone() ?? new THREE.Color('#e8d9c0'),
+          color: tint ?? std.color?.clone() ?? new THREE.Color('#e8d9c0'),
           map: std.map ?? null,
           transparent: std.transparent,
           opacity: std.opacity,

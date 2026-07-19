@@ -4,3 +4,8 @@ dist
 .DS_Store
 .vscode/
 .idea/
+
+# 角色模型:骨骼与动画来自 Mixamo,网格来自 Tripo3D。
+# 本仓库是公开 MIT —— 把 Mixamo 的原始动画数据作为独立资源再分发是灰色地带,
+# 所以模型不入库。见 docs/character.md。
+public/character.glb

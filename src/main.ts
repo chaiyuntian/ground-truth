@@ -198,6 +198,40 @@ document.getElementById('again')!.addEventListener('click', () => {
   },
   heightAt,
   epochAt,
+  /** 角色状态 —— 确认模型、动画、朝向 */
+  get char() {
+    const c = character as any
+    const root = c.root as THREE.Group
+    let skinned: THREE.SkinnedMesh | null = null
+    root.traverse((o: any) => { if (o.isSkinnedMesh && !skinned) skinned = o })
+    const sk = skinned as THREE.SkinnedMesh | null
+    const bone = sk?.skeleton?.bones?.[3]
+    return {
+      ready: c.ready,
+      visible: root.visible,
+      clip: c.current?.getClip?.().name ?? null,
+      clips: c.mixer?._actions?.map((a: any) => a.getClip().name) ?? [],
+      time: +(c.current?.time ?? 0).toFixed(3),
+      rootYaw: +root.rotation.y.toFixed(3),
+      innerYaw: +(root.children[0]?.rotation.y ?? 0).toFixed(3),
+      material: sk ? (sk.material as any).type : null,
+      matColor: sk ? '#' + (sk.material as any).color?.getHexString() : null,
+      boneName: (bone as any)?.name ?? null,
+      // 骨骼动画主要是旋转通道 —— 位移只有 Hips 有,所以看四元数才准
+      boneQuat: bone ? [+bone.quaternion.x.toFixed(5), +bone.quaternion.y.toFixed(5), +bone.quaternion.z.toFixed(5), +bone.quaternion.w.toFixed(5)] : null,
+      hipsPos: (() => {
+        const h = sk?.skeleton?.bones?.find((b: any) => /hips/i.test(b.name))
+        return h ? [+h.position.x.toFixed(4), +h.position.y.toFixed(4), +h.position.z.toFixed(4)] : null
+      })(),
+      mixerTime: +((c.mixer?.time) ?? 0).toFixed(3),
+      running: c.current?.isRunning?.() ?? false,
+      /** 全部骨骼的四元数快照 —— 用来判断旋转通道到底有没有绑上 */
+      allQuats: (sk?.skeleton?.bones ?? []).map((b: any) => [b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w]),
+      boneNames: (sk?.skeleton?.bones ?? []).map((b: any) => b.name),
+      trackCount: c.current?.getClip?.().tracks?.length ?? 0,
+      trackSample: c.current?.getClip?.().tracks?.slice(0, 4).map((t: any) => t.name) ?? [],
+    }
+  },
   /** 渲染统计 —— 确认真的画了东西 */
   get render() {
     return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }

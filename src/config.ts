@@ -64,7 +64,8 @@ export const TACTIC = {
  */
 export const CHARACTER = {
   url: '/character.glb',
-  targetHeight: 1.8,
+  targetHeight: 1.74,
+  tint: '#efe3cd',
 } as const
 
 /** 出口:离开走廊多远算"你走了" */
