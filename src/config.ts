@@ -59,5 +59,13 @@ export const TACTIC = {
   maxScars: 24,
 } as const
 
+/**
+ * 角色模型。放在 public/ 下,加载失败就退回胶囊体 —— 游戏不依赖它。
+ */
+export const CHARACTER = {
+  url: '/character.glb',
+  targetHeight: 1.8,
+} as const
+
 /** 出口:离开走廊多远算"你走了" */
 export const EXIT_DISTANCE = 46

@@ -10,7 +10,8 @@ import { Cargo } from './game/cargo'
 import { applyTactic } from './game/tactics'
 import { TRANSCRIPTS } from './game/transcript'
 import { Hud } from './ui/hud'
-import { TACTIC, EXIT_DISTANCE, CHUNK } from './config'
+import { Character } from './game/character'
+import { TACTIC, EXIT_DISTANCE, CHUNK, CHARACTER } from './config'
 
 const transcript = TRANSCRIPTS[0]
 
@@ -28,6 +29,11 @@ const sky = new Sky(scene)
 const terrain = new Terrain(scene)
 let player: Player
 let cargo: Cargo
+const character = new Character(scene, CHARACTER)
+// 有模型就用模型,没有就一直是胶囊体 —— 不阻塞开场
+character.load().then((ok) => {
+  if (ok && player) player.mesh.visible = false
+})
 
 let turnIndex = 0
 let finished: 'arrived' | 'left' | null = null
@@ -122,6 +128,7 @@ function frame() {
   terrain.update(player.pos.x, player.pos.z)
   sky.follow(player.pos.x, player.pos.z)
   cargo.update(t, player.pos, camera)
+  character.update(dt, player.pos, player.yaw, player.scale, player.moving && !atTitle && !finished)
 
   // 核心圈铺好就放人进来,不必等满视野
   if (warmup && terrain.coreReady(player.pos.x, player.pos.z)) {

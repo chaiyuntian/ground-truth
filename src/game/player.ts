@@ -26,6 +26,8 @@ export class Player {
 
   /** 走过的总路程 —— 用来推进对白 */
   distance = 0
+  /** 本帧是否在前进 —— 角色动画据此切走/站 */
+  moving = false
 
   readonly mesh: THREE.Mesh
 
@@ -106,6 +108,7 @@ export class Player {
     const fwd = keyFwd !== 0 ? keyFwd : this.touchActive ? 1 : 0
     this.getHeading(this.heading)
 
+    this.moving = fwd > 0
     const speed = PLAYER.walkSpeed * this.speedMul * dt
     if (fwd !== 0) {
       const step = this.heading.clone().multiplyScalar(fwd * speed)
